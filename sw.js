@@ -1,5 +1,5 @@
 // يخلي البرنامج يشتغل من غير نت بعد أول فتح
-const CACHE = 'sufra-license-v1'
+const CACHE = 'sufra-license-v2'
 const FILES = ['./', 'index.html', 'app.js', 'core.js', 'manifest.webmanifest', 'icon.png']
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())))

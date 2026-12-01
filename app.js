@@ -115,7 +115,8 @@ async function copy(text) {
 }
 function flash(msg) { $('toast').textContent = msg; $('toast').classList.remove('hidden'); setTimeout(() => $('toast').classList.add('hidden'), 2500) }
 
-function shareText(entry) { return `كود تفعيل Sufra POS (${entry.customer}):\n\n${entry.key}` }
+// الكود لوحده من غير أي كلام، عشان العميل يلزقه زي ما هو
+function shareText(entry) { return entry.key }
 async function share(entry) {
   if (navigator.share) { try { await navigator.share({ text: shareText(entry) }); return } catch (e) { if (e.name === 'AbortError') return } }
   window.open('https://wa.me/?text=' + encodeURIComponent(shareText(entry)), '_blank')
