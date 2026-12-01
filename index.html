@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أكواد التفعيل">
+<title>أكواد التفعيل</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa3b2; --accent:#e0a83a; --ok:#3fbf7f; --err:#e5534b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  body { margin:0; font-family:system-ui,"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--text); padding:16px; padding-top:max(16px, env(safe-area-inset-top)); max-width:720px; margin-inline:auto }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px }
+  h1 { font-size:20px; margin:0 } .sub { color:var(--muted); margin:4px 0 16px; font-size:14px; line-height:1.6 }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px } label:first-child { margin-top:0 }
+  input, select, textarea { width:100%; padding:13px; border-radius:10px; border:1px solid var(--line); background:#0f1115; color:var(--text); font-size:16px; font-family:inherit }
+  textarea { direction:ltr; font-family:ui-monospace,Consolas,monospace; font-size:12px; min-height:90px }
+  .ltr { direction:ltr; text-align:left; font-family:ui-monospace,Consolas,monospace; letter-spacing:1px }
+  .pin { text-align:center; letter-spacing:8px; font-size:22px }
+  button { padding:13px 16px; border:0; border-radius:10px; font-size:16px; font-weight:600; cursor:pointer; font-family:inherit; width:100% }
+  .primary { background:var(--accent); color:#1a1300 } .ghost { background:#252a35; color:var(--text) } .danger { background:transparent; color:var(--err); border:1px solid #4a2a2a }
+  .small { width:auto; padding:8px 12px; font-size:14px }
+  .row { display:flex; gap:10px; margin-top:14px } .row > * { flex:1 }
+  .key { direction:ltr; text-align:left; font-family:ui-monospace,Consolas,monospace; font-size:12px; word-break:break-all; background:#0f1115; border:1px solid var(--line); border-radius:10px; padding:12px; user-select:all }
+  .meta { color:var(--muted); font-size:13px; margin-top:10px; line-height:1.7 }
+  .err { color:var(--err); margin-top:12px; font-size:14px } .ok { color:var(--ok); font-size:14px; margin-top:10px }
+  .hidden { display:none !important }
+  .item { border-bottom:1px solid var(--line); padding:10px 0; display:flex; gap:10px; align-items:center }
+  .item:last-child { border-bottom:0 } .item .grow { flex:1; min-width:0 }
+  .item .name { font-weight:600 } .item .info { color:var(--muted); font-size:12.5px; margin-top:3px }
+  .tag { padding:2px 8px; border-radius:20px; font-size:11.5px; background:#252a35; margin-inline-start:6px }
+  .warn { background:#2a2312; border:1px solid #4d3e17; color:#f0d9a0; border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.7 }
+</style>
+</head>
+<body>
+
+<!-- أول مرة: تركيب المفتاح -->
+<section id="setup" class="hidden">
+  <h1>تجهيز البرنامج على الجهاز ده</h1>
+  <p class="sub">مرة واحدة بس: اختار ملف المفتاح الخاص <b class="ltr">private-key.pem</b> واعمل رقم سري. المفتاح بيتحفظ على الجهاز ده بس، متشفّر بالرقم السري، ومبيتبعتش لأي حتة.</p>
+  <div class="card">
+    <label>ملف المفتاح الخاص</label>
+    <input type="file" id="pemFile" accept=".pem,text/plain,application/x-pem-file,*/*">
+    <label>أو الزق محتوى الملف هنا</label>
+    <textarea id="pemText" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
+    <label>رقم سري للبرنامج (4 أرقام أو أكتر)</label>
+    <input id="newPin" class="pin" type="password" inputmode="numeric" autocomplete="new-password">
+    <label>اكتب الرقم السري تاني</label>
+    <input id="newPin2" class="pin" type="password" inputmode="numeric" autocomplete="new-password">
+    <div class="row"><button class="primary" id="saveKey">حفظ وتشغيل</button></div>
+    <div class="err" id="setupErr"></div>
+  </div>
+  <div class="warn">متبعتش ملف المفتاح لنفسك على واتساب أو إيميل. انقله للتليفون بكابل USB، وبعد ما تخلص امسحه من ملفات التليفون.</div>
+</section>
+
+<!-- القفل -->
+<section id="lock" class="hidden">
+  <h1 style="text-align:center;margin-top:40px">أكواد التفعيل</h1>
+  <p class="sub" style="text-align:center">اكتب الرقم السري</p>
+  <div class="card">
+    <input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="current-password">
+    <div class="row"><button class="primary" id="unlock">فتح</button></div>
+    <div class="err" id="lockErr"></div>
+  </div>
+</section>
+
+<!-- البرنامج -->
+<section id="main" class="hidden">
+  <header><h1>إصدار كود تفعيل</h1><button class="ghost small" id="lockBtn">قفل</button></header>
+
+  <div class="card">
+    <label>كود الجهاز (الزق رسالة العميل كلها لو عايز)</label>
+    <input id="machine" class="ltr" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <label>اسم العميل / المطعم</label>
+    <input id="customer" placeholder="مثلاً: مطعم النخيل" autocomplete="off">
+    <label>نوع الترخيص</label>
+    <select id="type">
+      <option value="full">دائم</option>
+      <option value="subscription">اشتراك</option>
+      <option value="trial">تجربة</option>
+    </select>
+    <div id="daysBox" class="hidden"><label>عدد الأيام</label><input id="days" type="number" inputmode="numeric" min="1" value="365"></div>
+    <div class="row"><button class="primary" id="issue">إصدار الكود</button></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card hidden" id="result">
+    <label>كود التفعيل — ابعته للعميل زي ما هو</label>
+    <div class="key" id="key"></div>
+    <div class="meta" id="meta"></div>
+    <div class="row"><button class="primary" id="share">إرسال للعميل</button><button class="ghost" id="copy">نسخ</button></div>
+    <div class="ok hidden" id="toast"></div>
+  </div>
+
+  <div class="card">
+    <label>الأكواد اللي اتطلعت من الجهاز ده</label>
+    <input id="search" placeholder="بحث باسم العميل أو كود الجهاز">
+    <div id="hist"></div>
+    <div class="row"><button class="ghost" id="export">تصدير السجل Excel (CSV)</button></div>
+  </div>
+
+  <div class="row" style="margin-bottom:30px"><button class="danger" id="forget">مسح المفتاح من الجهاز ده</button></div>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
